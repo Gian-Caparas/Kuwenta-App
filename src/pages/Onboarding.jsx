@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { markOnboarded } from "../auth/onboarding";
+import BrandMark from "../components/ui/BrandMark";
 import Button from "../components/ui/Button";
 import Icon from "../components/ui/Icon";
 import { useTranslation } from "../hooks/useTranslation";
+import { ROUTES } from "../lib/routes";
 
 const slides = [
   { icon: "wallet", title: "onboarding.slide1.title", text: "onboarding.slide1.text" },
@@ -20,12 +22,12 @@ export default function Onboarding() {
 
   const finish = () => {
     if (session) markOnboarded(session.user.id);
-    navigate("/", { replace: true });
+    navigate(ROUTES.DASHBOARD, { replace: true });
   };
 
   return (
     <main className="onboarding">
-      <div className="onboard-brand"><span className="brand-mark">K</span><span>Kuwenta</span></div>
+      <div className="onboard-brand"><BrandMark size={40} /><span>Kuwenta</span></div>
       <div className="onboard-art">
         <div className="sun" />
         <div className="store-roof" />

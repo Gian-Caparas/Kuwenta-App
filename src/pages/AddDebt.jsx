@@ -5,6 +5,7 @@ import { useToast } from "../context/ToastContext";
 import { useCustomer } from "../hooks/useCustomer";
 import { useGoBack } from "../hooks/useGoBack";
 import { peso } from "../lib/format";
+import { customerPath, ROUTES } from "../lib/routes";
 import { useTranslation } from "../hooks/useTranslation";
 import { AddDebtSkeleton, useDelayedLoading } from "../components/ui/Skeleton";
 import { useNotifications } from "../context/NotificationsContext";
@@ -15,7 +16,7 @@ export default function AddDebt() {
   const { addTransaction } = useCustomers();
   const { notify } = useToast();
   const { notifyTransactionCreated } = useNotifications();
-  const goBack = useGoBack(`/customers/${customer.id}`);
+  const goBack = useGoBack(customerPath(customer.id));
   const { t } = useTranslation();
 
   // Show skeleton while customer data is loading
@@ -30,7 +31,7 @@ export default function AddDebt() {
       const transaction = await addTransaction(customer.id, "debt", amount, note, due_date);
       // Create notification for new debt
       await notifyTransactionCreated(transaction, customer);
-      navigate("/");
+      navigate(ROUTES.DASHBOARD);
       notify(`${t("debt.save")}: ${peso(amount)} ${t("common.for")} ${customer.name}.`);
     } catch (err) {
       if (import.meta.env.DEV) console.error("[data]", err);

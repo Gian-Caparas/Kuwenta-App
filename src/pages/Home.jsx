@@ -7,6 +7,7 @@ import { useCustomers } from "../context/CustomersContext";
 import { useProfile } from "../hooks/useProfile";
 import { greeting, peso } from "../lib/format";
 import { summarize } from "../lib/ledger";
+import { customerPath, ROUTES } from "../lib/routes";
 import { useTranslation } from "../hooks/useTranslation";
 import { HomeSkeleton, useDelayedLoading } from "../components/ui/Skeleton";
 import NotificationPanel from "../components/ui/NotificationPanel";
@@ -85,13 +86,13 @@ export default function Home() {
 
         <div className="section-heading">
           <div><span className="eyebrow">{t("home.watchTitle")}</span><h2>{t("home.biggestBalances")}</h2></div>
-          <button type="button" onClick={() => navigate("/customers")}>{t("home.viewAll")}</button>
+          <button type="button" onClick={() => navigate(ROUTES.CUSTOMERS)}>{t("home.viewAll")}</button>
         </div>
 
         {biggest.length > 0 ? (
           <div className="list-card stagger-list">
             {biggest.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} onClick={() => navigate(`/customers/${customer.id}`)} />
+              <CustomerRow key={customer.id} customer={customer} onClick={() => navigate(customerPath(customer.id))} />
             ))}
           </div>
         ) : (
@@ -122,7 +123,7 @@ export default function Home() {
       <button
         type="button"
         className="fab"
-        onClick={() => navigate("customers")}
+        onClick={() => navigate(ROUTES.DEBT_SELECT)}
       >
         <Icon name="plus" /><span>{t("home.newDebt")}</span>
       </button>

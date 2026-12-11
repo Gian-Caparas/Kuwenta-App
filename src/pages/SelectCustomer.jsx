@@ -5,6 +5,7 @@ import Header from "../components/ui/Header";
 import Icon from "../components/ui/Icon";
 import { useCustomers } from "../context/CustomersContext";
 import { useTranslation } from "../hooks/useTranslation";
+import { customerDebtPath, ROUTES } from "../lib/routes";
 import { SelectCustomerSkeleton, useDelayedLoading } from "../components/ui/Skeleton";
 
 export default function SelectCustomer() {
@@ -24,7 +25,7 @@ export default function SelectCustomer() {
 
   return (
     <div>
-      <Header title={t("selectCustomer.title")} subtitle={t("selectCustomer.subtitle")} back={() => navigate("/")} />
+      <Header title={t("selectCustomer.title")} subtitle={t("selectCustomer.subtitle")} back={() => navigate(ROUTES.DASHBOARD)} />
       <section className="content">
         <label className="search">
           <Icon name="search" />
@@ -32,7 +33,7 @@ export default function SelectCustomer() {
         </label>
         <div className="list-card stagger-list">
           {visible.map((customer) => (
-            <CustomerRow key={customer.id} customer={customer} onClick={() => navigate(`/customers/${customer.id}/debt`)} />
+            <CustomerRow key={customer.id} customer={customer} onClick={() => navigate(customerDebtPath(customer.id))} />
           ))}
         </div>
       </section>

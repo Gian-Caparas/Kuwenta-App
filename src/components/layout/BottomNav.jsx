@@ -1,23 +1,28 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import Icon from "../ui/Icon";
 import { useTranslation } from "../../hooks/useTranslation";
+import { ROUTES } from "../../lib/routes";
+import BrandMark from "../ui/BrandMark";
+import Icon from "../ui/Icon";
 
 export default function BottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const isActive = (to) =>
+    to === ROUTES.DASHBOARD
+      ? pathname === ROUTES.DASHBOARD || pathname === ROUTES.DEBT_SELECT
+      : pathname.startsWith(to);
 
   const tabs = [
-    { to: "/", label: t("customers.title"), icon: "home" },
-    { to: "/customers", label: t("customers.title"), icon: "users" },
-    { to: "/reports", label: t("reports.title"), icon: "chart" },
-    { to: "/settings", label: t("settings.title"), icon: "settings" },
+    { to: ROUTES.DASHBOARD, label: t("nav.home"), icon: "home" },
+    { to: ROUTES.CUSTOMERS, label: t("customers.title"), icon: "users" },
+    { to: ROUTES.REPORTS, label: t("reports.title"), icon: "chart" },
+    { to: ROUTES.SETTINGS, label: t("settings.title"), icon: "settings" },
   ];
 
   return (
     <nav className="nav-shell" aria-label={t("common.navigation")}>
-      <div className="brand"><span className="brand-mark">K</span><span>Kuwenta</span></div>
+      <div className="brand"><BrandMark size={36} /><span>Kuwenta</span></div>
       {tabs.map((tab) => (
         <button
           type="button"
