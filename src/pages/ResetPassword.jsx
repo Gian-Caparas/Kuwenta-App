@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../components/ui/Button";
 import Icon from "../components/ui/Icon";
 import { supabase } from "../lib/supabase";
+import { ROUTES } from "../lib/routes";
 import { useTranslation } from "../hooks/useTranslation";
 
 /** Shown when the user opens the reset link from their email (PASSWORD_RECOVERY event). */
@@ -26,7 +27,7 @@ export default function ResetPassword({ done }) {
         return;
       }
       done();
-      navigate("/auth", { replace: true });
+      navigate(ROUTES.LOGIN, { replace: true });
     }, 1400);
 
     return () => clearTimeout(timer);

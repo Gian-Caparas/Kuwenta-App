@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import AuthIntro from "../components/auth/AuthIntro";
 import AuthSuccess from "../components/auth/AuthSuccess";
@@ -8,16 +8,44 @@ import LoginForm from "../components/auth/LoginForm";
 import SignupForm from "../components/auth/SignupForm";
 import Icon from "../components/ui/Icon";
 import { useTranslation } from "../hooks/useTranslation";
+import { ROUTES } from "../lib/routes";
 
-export default function Auth({ authLinkError = null }) {
+const VIEW_TO_ROUTE = {
+  login: ROUTES.LOGIN,
+  signup: ROUTES.SIGNUP,
+  forgot: ROUTES.FORGOT_PASSWORD,
+};
+
+export default function Auth({ initialView = "login", authLinkError = null }) {
   const { session } = useAuth();
   const { t } = useTranslation();
-  const [view, setView] = useState("login"); // "login" | "signup" | "forgot" | "success"
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [view, setView] = useState(initialView); // "login" | "signup" | "forgot" | "success"
   const [successKind, setSuccessKind] = useState("signup");
   const [email, setEmail] = useState("");
 
-  // Already logged in (including right after a successful login): go to the app.
-  if (session) return <Navigate to="/" replace />;
+  useEffect(() => {
+    setView(initialView);
+  }, [initialView]);
+
+  // Already logged in (including right after a successful login): return to requested route or dashboard.
+  if (session) {
+    const from = location.state?.from;
+    const destination =
+      from && from.pathname && from.pathname !== ROUTES.LANDING
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : ROUTES.DASHBOARD;
+    return <Navigate to={destination} replace />;
+  }
+
+  const switchView = (nextView) => {
+    setView(nextView);
+    const nextRoute = VIEW_TO_ROUTE[nextView];
+    if (nextRoute && location.pathname !== nextRoute) {
+      navigate(nextRoute, { replace: true, state: location.state });
+    }
+  };
 
   const showSuccess = (kind, address) => {
     setSuccessKind(kind);
@@ -33,10 +61,22 @@ export default function Auth({ authLinkError = null }) {
         <div className="auth-card">
           {(view === "login" || view === "signup") && (
             <div className="auth-tabs" role="tablist" aria-label={t("auth.or")}>
-              <button type="button" role="tab" aria-selected={view === "login"} className={view === "login" ? "active" : ""} onClick={() => setView("login")}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "login"}
+                className={view === "login" ? "active" : ""}
+                onClick={() => switchView("login")}
+              >
                 {t("auth.login")}
               </button>
-              <button type="button" role="tab" aria-selected={view === "signup"} className={view === "signup" ? "active" : ""} onClick={() => setView("signup")}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "signup"}
+                className={view === "signup" ? "active" : ""}
+                onClick={() => switchView("signup")}
+              >
                 {t("auth.signup")}
               </button>
             </div>
@@ -50,10 +90,16 @@ export default function Auth({ authLinkError = null }) {
             </p>
           )}
 
-          {view === "login" && <LoginForm onSwitch={setView} />}
-          {view === "signup" && <SignupForm onSwitch={setView} onSuccess={(address) => showSuccess("signup", address)} />}
-          {view === "forgot" && <ForgotForm onSwitch={setView} onSuccess={(address) => showSuccess("forgot", address)} />}
-          {view === "success" && <AuthSuccess kind={successKind} email={email} onBack={() => setView("login")} />}
+          {view === "login" && <LoginForm onSwitch={switchView} />}
+          {view === "signup" && (
+            <SignupForm onSwitch={switchView} onSuccess={(address) => showSuccess("signup", address)} />
+          )}
+          {view === "forgot" && (
+            <ForgotForm onSwitch={switchView} onSuccess={(address) => showSuccess("forgot", address)} />
+          )}
+          {view === "success" && (
+            <AuthSuccess kind={successKind} email={email} onBack={() => switchView("login")} />
+          )}
         </div>
 
         <div className="signal-note">

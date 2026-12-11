@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { authErrorMessage } from "../../lib/authErrors";
+import { getAuthRedirectUrl } from "../../lib/authRedirect";
+import { ROUTES } from "../../lib/routes";
 import { supabase } from "../../lib/supabase";
 import { isValidEmail } from "../../lib/validation";
 import Button from "../ui/Button";
@@ -37,7 +39,7 @@ export default function SignupForm({ onSwitch, onSuccess }) {
         password,
         options: {
           data: { full_name: fullName.trim(), store_name: storeName.trim() },
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: getAuthRedirectUrl(ROUTES.DASHBOARD),
         },
       });
       if (error) throw error;

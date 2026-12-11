@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { authErrorMessage } from "../../lib/authErrors";
+import { getAuthRedirectUrl } from "../../lib/authRedirect";
+import { ROUTES } from "../../lib/routes";
 import { supabase } from "../../lib/supabase";
 import { isValidEmail } from "../../lib/validation";
 import Button from "../ui/Button";
@@ -41,7 +43,7 @@ export default function LoginForm({ onSwitch }) {
     setAuthError("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: getAuthRedirectUrl(ROUTES.DASHBOARD) },
     });
     if (error) setAuthError(t("auth.connectionError"));
   };
