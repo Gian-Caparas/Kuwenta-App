@@ -462,6 +462,55 @@ export function ReminderSkeleton() {
 }
 
 /**
+ * Skeleton for Overdue Transactions page
+ */
+export function OverdueTransactionSkeleton() {
+  return (
+    <div className="overdue-skeleton">
+      <div className="page-header" style={{ paddingTop: "28px" }}>
+        <div className="header-line">
+          <div className="header-copy">
+            <SkeletonText lines={2} width="60%" />
+          </div>
+        </div>
+      </div>
+
+      <section className="content">
+        <div className="list-card stagger-list">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <OverdueTransactionRowSkeleton key={i} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Skeleton for a single overdue transaction row
+ */
+export function OverdueTransactionRowSkeleton() {
+  return (
+    <div className="overdue-transaction-row">
+      <div className="overdue-main">
+        <div className="overdue-customer">
+          <SkeletonText lines={1} width="60%" />
+          <SkeletonPill width="80px" height="20px" />
+        </div>
+        <SkeletonText lines={1} width="80px" />
+      </div>
+
+      <div className="overdue-details">
+        <SkeletonText lines={1} width="80%" />
+        <SkeletonText lines={1} width="80%" />
+        <SkeletonText lines={1} width="80%" />
+        <SkeletonText lines={1} width="60%" />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Skeleton for Payment Success page
  */
 export function PaymentSuccessSkeleton() {
