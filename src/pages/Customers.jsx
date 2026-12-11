@@ -57,7 +57,12 @@ export default function Customers() {
         </label>
         <div className="chips">
           {filters.map((item) => (
-            <button type="button" className={filter === item.key ? "active" : ""} onClick={() => setFilter(item.key)} key={item.key}>
+            <button
+              type="button"
+              className={filter === item.key ? "active" : ""}
+              onClick={() => setFilter(item.key)}
+              key={item.key}
+            >
               {t(item.label)}
             </button>
           ))}
