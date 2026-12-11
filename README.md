@@ -1,189 +1,209 @@
+<div align="center">
+
 # Kuwenta
 
-> **Ang digital na listahan ng utang para sa tindahan mo.**  
-> A digital *utang* (credit) ledger for sari-sari stores.
+**Ang digital na listahan ng utang para sa tindahan mo.**  
+A modern, bilingual digital *utang* (credit) ledger built for Filipino sari-sari stores.
 
-**Stack:** React 19 · Vite · JavaScript (no TypeScript) · React Router · Supabase (Auth + Postgres)
+[![React](https://img.shields.io/badge/React-19-1d5a43?logo=react&logoColor=white)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-2a7455?logo=vite&logoColor=white)](https://vite.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-e3a02f.svg)](LICENSE)
 
----
-
-## ✨ Features
-
-- **Customer ledger** — Add customers, record debts (*utang*) and payments (*bayad*)
-- **Real-time balance** — Computed from transactions, never stored, so it can't go out of sync
-- **Overdue tracking** — Automatic "Lampas na" flag after 14 days (configurable)
-- **Reports** — 6-month summary + customers who have owed the longest
-- **Bilingual** — English / Tagalog (Filipino) with one-tap language switch
-- **Dark mode** — System-aware with manual toggle
-- **Google login** — OAuth via Supabase (enable in Supabase dashboard)
-- **SMS reminders** — Opens phone's messaging app with pre-filled reminder text
-- **Offline banner** — Warns when network is unavailable (data still needs internet to save)
-- **PWA-ready** — Installable on mobile (add to home screen)
-
-> **Live demo:** *Add your deployed URL here*  
-> **Screenshots:** *Add screenshots here (drag & drop into the repo or use a `/docs/screenshots` folder)*
+</div>
 
 ---
 
-## 📋 Requirements
+## Overview
 
-| Tool | Version |
-|------|---------|
-| Node.js | **18+** (Vite 8 requires Node 18+) |
-| npm | **9+** (bundled with Node 18+) |
+**Kuwenta** replaces paper notebooks (*listahan*) for sari-sari store owners with a fast, mobile-first web application. Store owners can track customer credit (*utang*) and payments (*bayad*), view real-time computed balances, catch overdue accounts early, and send polite SMS reminders—all backed up securely in the cloud.
 
-> The project uses **React 19** and **Vite 8**, which both require Node 18 or higher.
+### Key Features
+
+- **Public Landing Page** — Bilingual marketing homepage (`/`) with live app preview, language & theme toggles, and direct Sign In / Sign Up entry points.
+- **Customer & Ledger Management** — Add and edit customers (*suki*), log debts (*utang*) and payments (*bayad*) with a custom mobile keypad, and view full per-customer transaction history.
+- **Real-Time Computed Balances** — Balances are derived directly from transaction records (`sum(debts) - sum(payments)`), preventing sync bugs or stale totals.
+- **Overdue Detection & Notifications** — Automatically flags accounts unpaid past `OVERDUE_DAYS` (default: 14 days) and surfaces activity in an interactive notification panel with read/archive controls.
+- **6-Month Reports** — Visual monthly breakdown of debts vs. payments alongside a ranked list of longest-outstanding balances.
+- **One-Tap SMS Reminders** — Generates polite Filipino or English reminder messages and opens the device's messaging app with pre-filled text.
+- **Bilingual (Filipino / English)** — Instant language switching across the landing page, auth flows, and app dashboard.
+- **Light & Dark Mode** — Custom warm emerald, amber, and cream palette with persistent dark mode support.
+- **Secure Cloud Auth & RLS** — Email/password authentication, password reset recovery, and optional Google OAuth powered by Supabase with Postgres Row Level Security (RLS).
+- **Network Awareness** — Detects offline state and displays a non-intrusive connectivity banner.
 
 ---
 
-## 1. Run it locally
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, JavaScript (ES Modules), Plain CSS (CSS Custom Properties) |
+| **Routing** | React Router v7 |
+| **Build Tool** | Vite 8 |
+| **Backend & Auth** | Supabase (PostgreSQL, Row Level Security, Auth & OAuth) |
+| **Linting** | ESLint 9 (`@eslint/js`, `eslint-plugin-react`, `eslint-plugin-react-hooks`) |
+| **Deployment** | Vercel (`vercel.json` SPA rewrites configured) |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** `18+` (required by Vite 8 and React 19)
+- **npm** `9+`
+- A free [Supabase](https://supabase.com) account
+
+### 1. Clone & Install
 
 ```bash
+git clone https://github.com/Gian-Caparas/Kuwenta-App.git
+cd Kuwenta-App
 npm install
-cp .env.example .env      # then fill in your Supabase values (step 2)
-npm run dev               # http://localhost:5173
 ```
 
-If you don't have `.env.example`, create `.env` with:
+### 2. Configure Environment Variables
+
+Create a `.env` file in the project root:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 VITE_APP_URL=http://localhost:5173
 ```
 
----
+> **Security note:** Always use the public `anon` / publishable key in client code. Never expose your Supabase `service_role` key.
 
-## 2. Set up Supabase
+### 3. Set Up Supabase
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. **Project Settings → API**: copy the *Project URL* and the public key (*anon* / *publishable*) into `.env`.
-   > Never use the `service_role` / secret key in this app.
-3. **SQL Editor → New query**: paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and run it.  
-   This creates `customers` and `transactions` tables with Row Level Security (each store owner sees only their data).
-4. **Authentication → URL Configuration**
-   - Site URL: `http://localhost:5173`
-   - Redirect URLs: add `http://localhost:5173/**` (and your deployed URL later)
-5. **Authentication → Sign In / Providers → Email**: keep sign-ups enabled.  
-   While developing, turn **off** "Confirm email" so signup logs you in right away and doesn't hit Supabase's low email limit. Turn it back on (and add a custom SMTP provider) before launch.
-6. Restart `npm run dev` after any `.env` change.
+1. Create a new project in [Supabase](https://supabase.com).
+2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `customers` and `transactions` tables along with Row Level Security policies so each store owner only accesses their own data.
+3. Navigate to **Authentication → URL Configuration**:
+   - **Site URL:** `http://localhost:5173`
+   - **Redirect URLs:** Add `http://localhost:5173/**` (and your production URL when deployed)
+4. Navigate to **Authentication → Providers → Email**:
+   - Keep sign-ups enabled.
+   - *(Optional for local dev)* Disable **Confirm email** to sign in immediately without hitting Supabase's default email rate limits. Re-enable it with a custom SMTP provider before production launch.
+5. *(Optional)* Enable **Google** under **Authentication → Providers → Google** to activate Google OAuth sign-in.
 
-> Google login is wired up in the code but only works after you enable the Google provider in **Supabase → Authentication → Providers → Google**.
+### 4. Run Locally
 
----
-
-## 3. Deploy (Vercel)
-
-1. Push the repo to GitHub and import it in Vercel.
-2. Add the two `VITE_SUPABASE_*` environment variables in the Vercel project settings.
-   Also add `VITE_APP_URL` with your exact production URL, for example
-   `https://your-app.vercel.app` (no trailing slash), then redeploy.
-3. `vercel.json` already contains the rewrite that makes deep links (like `/customers/123`) work on refresh.
-4. In Supabase **Authentication → URL Configuration**:
-   - Set **Site URL** to the same production URL.
-   - Add the same URL followed by `/**` to **Redirect URLs**.
-   - Keep `http://localhost:5173/**` as an additional Redirect URL for local development.
-5. Request a new reset email after deploying. A reset link generated for localhost cannot be changed into a production link, and used/expired links cannot be reused.
-
----
-
-## 🛠 Troubleshooting
-
-### "Invalid API key" / "JWT expired"
-- Ensure `VITE_SUPABASE_ANON_KEY` is the **anon/publishable** key, not the service role key.
-- Restart the dev server after changing `.env` (`npm run dev`).
-
-### "Email not confirmed" on login
-- In Supabase: **Authentication → Providers → Email** → disable "Confirm email" for dev.
-- For production: enable it and configure a custom SMTP provider.
-
-### "Redirect URL not allowed" on OAuth
-- Add your exact URL (e.g. `http://localhost:5173/**`, `https://your-app.vercel.app/**`) to **Supabase → Authentication → URL Configuration → Redirect URLs**.
-
-### RLS policy errors ("new row violates row-level security policy")
-- Ensure the user is authenticated (`supabase.auth.getUser()` returns a user).
-- The schema expects `user_id` to match `auth.uid()`. Don't insert rows manually without the correct `user_id`.
-
-### "Failed to fetch" / network errors
-- Check internet connection (the app shows an offline banner).
-- Verify Supabase project is not paused (free tier pauses after 1 week of inactivity).
-
-### "Email link is invalid or has expired" / `otp_expired`
-- Start the local app first with `npm run dev`; `ERR_CONNECTION_REFUSED` means nothing is listening on `localhost:5173`.
-- In Supabase **Authentication → URL Configuration**, set the Site URL to `http://localhost:5173` and add `http://localhost:5173/**` to Redirect URLs.
-- Request a new reset email after changing the URL settings. Open the newest link once, in the same browser, before it expires; old links cannot be reused.
-
----
-
-## ✅ Testing & Contribution
-
-### Testing status
-- **Unit tests:** Not yet configured (Vitest recommended)
-- **E2E tests:** Not yet configured (Playwright or Cypress recommended)
-- **Linting:** `npm run lint` (ESLint + React hooks plugin)
-
-### Contributing
-1. Fork the repo and create a feature branch.
-2. Run `npm run lint` before committing.
-3. Keep PRs focused — one feature/fix per PR.
-4. Update the README if you add new scripts, env vars, or change the project structure.
-5. For UI changes, consider adding a screenshot to the PR description.
-
----
-
-## Project structure (high-level)
-
-```
-src/
-  main.jsx, App.jsx        Entry point & routes
-  config.js                App constants (OVERDUE_DAYS, etc.)
-  styles.css               Global styles (plain CSS)
-  pages/                   15 screen components (Home, Customers, CustomerDetail, Auth, Settings, Reports, …)
-  components/
-    ui/                    Reusable primitives (Button, Header, Icon, Keypad, Avatar, EmptyState, StateScreen)
-    auth/                  Auth forms (Login, Signup, Forgot, PasswordField, AuthIntro, AuthSuccess)
-    customers/             CustomerRow, AmountEntry
-    layout/                AppLayout, BottomNav, CustomerLayout
-  auth/                    AuthContext, ProtectedRoute, onboarding flag
-  context/                 CustomersContext, ToastContext, LanguageContext, ThemeContext
-  hooks/                   useCustomer, useGoBack, useOnlineStatus, useProfile, useTranslation
-  lib/                     supabase client, ledger math, formatting, authErrors, translations, validation
-supabase/schema.sql        Database tables + RLS policies
+```bash
+npm run dev
 ```
 
-> The detailed file-by-file listing was moved to keep this section maintainable. See the `src/` folder for the full tree.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
-## How the numbers work
+## Available Scripts
 
-- A customer's **balance** = all their debts minus all their payments (computed from `transactions`, never stored, so it can't go out of sync).
-- A balance is **"Lampas na"** (overdue) once it has been unpaid for `OVERDUE_DAYS` (default 14, set in `src/config.js`).
-- Reports show the last 6 months and the customers who have owed the longest.
-
----
-
-## Styling
-
-All styles live in `src/styles.css` (plain CSS, no framework). If you have the original Figma Make stylesheet, you can paste it over this file: the class names are the same. Keep these classes, which are new: `.auth-error`, `.state-screen`, `.spinner`, `.spinner-dark`, `.toast-error`.
-
----
-
-## Scripts
-
-| Command | What it does |
+| Command | Description |
 |---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Check the code with ESLint |
+| `npm run dev` | Start the Vite development server with HMR |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across `src/` |
 
 ---
 
-## Not built yet
+## Application Routes
 
-- Working offline (the app needs internet to save; an offline banner is shown)
-- Editing or deleting customers and transactions
-- Real SMS sending (the SMS button opens the phone's messaging app)
-- PWA install support (manifest + service worker)
-- Unit / E2E test suite
+| Route | Access | Description |
+|---|---|---|
+| `/` | Public | Kuwenta landing page |
+| `/login` | Public | Sign in screen |
+| `/signup` | Public | Sign up screen |
+| `/forgot-password` | Public | Request password reset email |
+| `/reset-password` | Public | Complete password recovery |
+| `/welcome` | Protected | First-time onboarding slides |
+| `/dashboard` | Protected | Store balance overview & top debtors |
+| `/debt/select` | Protected | Select a customer to log new debt |
+| `/customers` | Protected | Searchable & filterable customer list |
+| `/customers/new` | Protected | Add a new customer |
+| `/customers/:id` | Protected | Customer ledger detail & transaction timeline |
+| `/customers/:id/edit` | Protected | Edit customer details |
+| `/customers/:id/debt` | Protected | Record a new debt (*utang*) |
+| `/customers/:id/payment` | Protected | Record a payment (*bayad*) |
+| `/customers/:id/reminder` | Protected | Preview and send an SMS reminder |
+| `/reports` | Protected | 6-month summary & longest-unpaid list |
+| `/settings` | Protected | Store profile, password, language, theme & logout |
+
+---
+
+## Project Structure
+
+```text
+├── public/
+│   └── favicon.svg                # Kuwenta SVG brand icon
+├── supabase/
+│   └── schema.sql                 # Database schema & RLS policies
+├── src/
+│   ├── App.jsx                    # Application router & auth recovery handling
+│   ├── main.jsx                   # React root & context providers
+│   ├── config.js                  # App constants (e.g. OVERDUE_DAYS)
+│   ├── styles.css                 # Global design system & responsive styles
+│   ├── auth/                      # AuthContext, ProtectedRoute, onboarding state
+│   ├── components/
+│   │   ├── auth/                  # LoginForm, SignupForm, ForgotForm, AuthIntro
+│   │   ├── customers/             # AmountEntry, CustomerRow
+│   │   ├── layout/                # AppLayout, BottomNav, CustomerLayout
+│   │   └── ui/                    # BrandMark, Button, Header, Icon, Keypad, Skeleton, etc.
+│   ├── context/                   # Customers, Language, Notifications, Theme, Toast
+│   ├── hooks/                     # useCustomer, useGoBack, useOnlineStatus, useProfile, useTranslation
+│   ├── lib/                       # supabase client, routes, ledger math, translations, validation
+│   └── pages/                     # Route-level page components (Landing, Home, Customers, etc.)
+├── index.html
+├── vercel.json                    # SPA rewrite rules for Vercel
+└── vite.config.js
+```
+
+---
+
+## Deployment (Vercel)
+
+1. Push your repository to GitHub and import it in [Vercel](https://vercel.com).
+2. Add the environment variables in **Project Settings → Environment Variables**:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_APP_URL` — your exact production URL without a trailing slash (e.g., `https://kuwenta.vercel.app`)
+3. Deploy. [`vercel.json`](vercel.json) already configures SPA rewrites so direct links (such as `/customers/123` or `/dashboard`) work on refresh.
+4. In Supabase **Authentication → URL Configuration**:
+   - Set **Site URL** to your production URL.
+   - Add `https://your-production-url/**` to **Redirect URLs** (keep `http://localhost:5173/**` for local development).
+
+---
+
+## Troubleshooting
+
+- **Invalid API key / JWT expired:** Verify `VITE_SUPABASE_ANON_KEY` is the public anon key and restart `npm run dev` after editing `.env`.
+- **Email not confirmed on login:** Disable *Confirm email* in Supabase Auth settings for local development, or configure custom SMTP for production.
+- **Redirect URL not allowed:** Ensure your exact origin followed by `/**` is listed in Supabase **Authentication → URL Configuration → Redirect URLs**.
+- **Row Level Security errors:** Make sure the user is signed in and that inserts associate rows with `auth.uid()`.
+- **Expired reset link (`otp_expired`):** Verify your local or production server is running and matches Supabase's URL Configuration, then request a fresh reset email.
+
+---
+
+## Roadmap
+
+- [ ] Offline-first sync queue (save transactions offline and sync when reconnected)
+- [ ] PWA manifest & service worker for native home-screen installation
+- [ ] Automated unit & E2E test suite (Vitest + Playwright)
+- [ ] Transaction editing & deletion with audit trail
+
+---
+
+## Contributing
+
+Contributions are welcome!
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
+3. Run `npm run lint` and `npm run build` before opening a pull request.
+4. Keep pull requests focused on a single feature or fix.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
