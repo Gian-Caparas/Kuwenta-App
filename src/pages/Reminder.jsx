@@ -58,8 +58,8 @@ export default function Reminder() {
     try {
       const { data, error } = await supabase.functions.invoke('send-sms', {
         body: {
-          recipient: customer.phone.replace(/\s/g, ""),
-          message: message
+          customerId: customer.id,
+          message: message.trim()
         },
       });
 
@@ -86,7 +86,7 @@ export default function Reminder() {
 
       notify(t("reminder.smsSent"), "success");
     } catch (err) {
-      console.error('SMS Error:', err);
+      if (import.meta.env.DEV) console.error('SMS Error:', err);
       notify(t("reminder.smsError", { error: err.message || 'Unknown error' }), "error");
     } finally {
       setSendingSMS(false);
@@ -99,7 +99,7 @@ export default function Reminder() {
       <section className="content form-stack">
         <div className="message-preview">
           <span className="eyebrow">{t("reminder.editMessage")}</span>
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={480} rows={9} />
           <small>{t("reminder.charCount", { count: message.length })}</small>
         </div>
         <div className="reminder-tip">
