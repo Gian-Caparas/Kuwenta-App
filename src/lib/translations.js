@@ -24,6 +24,9 @@ const translations = {
     "settings.dataSafeDesc": "Naka-save ito sa cloud at para sa iyo lang ang access.",
     "settings.logout": "Mag-logout",
     "settings.changePassword": "Palitan ang password",
+    "settings.currentPassword": "Kasalukuyang password",
+    "settings.newPassword": "Bagong password",
+    "settings.invalidCurrentPassword": "Mali ang kasalukuyang password.",
 
     // Home page
     "home.balance": "Balanse",
@@ -431,6 +434,9 @@ const translations = {
     "settings.dataSafeDesc": "Saved in the cloud and only you have access.",
     "settings.logout": "Logout",
     "settings.changePassword": "Change password",
+    "settings.currentPassword": "Current password",
+    "settings.newPassword": "New password",
+    "settings.invalidCurrentPassword": "Current password is incorrect.",
 
     // Home page
     "home.balance": "Balance",

@@ -44,10 +44,8 @@ export default function SignupForm({ onSwitch, onSuccess }) {
       });
       if (error) throw error;
 
-      // With email confirmation on, Supabase hides duplicate emails: the user comes back with no identities.
-      if (data.user?.identities?.length === 0) throw new Error("User already registered");
-
-      // If email confirmation is off, a session exists and AuthContext logs the user in.
+      // Always show the generic confirmation screen when no session is returned so
+      // duplicate email addresses cannot be enumerated.
       if (!data.session) onSuccess(email.trim());
     } catch (err) {
       setAuthError(authErrorMessage(err, t("auth.createAccountError"), language));

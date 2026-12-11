@@ -16,6 +16,8 @@ export default function Settings() {
   const { notify } = useToast();
   const { darkMode, setDarkMode } = useTheme();
   const [name, setName] = useState(storeName);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,17 +32,32 @@ export default function Settings() {
 
   const changePassword = async (event) => {
     event.preventDefault();
+    if (!email || !currentPassword || password.length < 8) return;
     setLoading(true);
 
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      notify(t("auth.createAccountError"), "error");
-    } else {
-      notify(t("success.passwordChanged"));
-      setPassword("");
-    }
+    try {
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email,
+        password: currentPassword,
+      });
 
-    setLoading(false);
+      if (verifyError) {
+        notify(t("settings.invalidCurrentPassword"), "error");
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        notify(t("auth.createAccountError"), "error");
+      } else {
+        await supabase.auth.signOut({ scope: "others" });
+        notify(t("success.passwordChanged"));
+        setCurrentPassword("");
+        setPassword("");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -60,7 +77,26 @@ export default function Settings() {
           <div className="setting-row">
           <form className="password-form" onSubmit={changePassword}>
             <label className="field compact">
-              <span>{t("settings.changePassword")}</span>
+              <span>{t("settings.currentPassword")}</span>
+              <div className="password-field">
+                <input
+                  type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((visible) => !visible)}
+                  aria-label={showCurrentPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                >
+                  <Icon name={showCurrentPassword ? "eyeOff" : "eye"} size={20} />
+                </button>
+              </div>
+            </label>
+            <label className="field compact">
+              <span>{t("settings.newPassword")}</span>
               <div className="password-field">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -79,7 +115,7 @@ export default function Settings() {
                 </button>
               </div>
             </label>
-            <button type="submit" className="button button-primary password-submit" disabled={loading || password.length < 8}>
+            <button type="submit" className="button button-primary password-submit" disabled={loading || !currentPassword || password.length < 8}>
               {loading ? t("auth.loading") : t("settings.changePassword")}
             </button>
           </form>
