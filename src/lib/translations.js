@@ -2,7 +2,7 @@ const translations = {
   filipino: {
     // Settings page
     "settings.title": "Settings",
-    "settings.subtitle": "Ayusin ang iyong Kuewenta",
+    "settings.subtitle": "Ayusin ang iyong Kuwenta",
     "settings.store": "Tindahan",
     "settings.storeName": "Pangalan ng tindahan",
     "settings.account": "Account",
@@ -159,7 +159,7 @@ const translations = {
     "reports.startedToday": "Ngayon nagsimula",
 
     // Auth
-    "auth.welcome": "Welcome sa Kuewenta",
+    "auth.welcome": "Welcome sa Kuwenta",
     "auth.login": "Mag-login",
     "auth.signup": "Mag-sign up",
     "auth.email": "Email",
@@ -232,7 +232,7 @@ const translations = {
     "success.resent": "Naipadala ulit!",
 
     // Onboarding
-    "onboarding.welcome": "Welcome sa Kuewenta!",
+    "onboarding.welcome": "Welcome sa Kuwenta!",
     "onboarding.desc": "Ang simple na paraan upang subaybayan ang mga utang sa iyong tindahan.",
     "onboarding.next": "Susunod",
     "onboarding.skip": "Laktawan",
@@ -263,6 +263,18 @@ const translations = {
     "customerRow.status.overdue": "Lampas na",
     "customerRow.status.paid": "Bayad na",
     "customerRow.status.active": "May utang",
+
+    // Overdue Transactions page
+    "overdue.title": "Lampas na",
+    "overdue.subtitle": "{count} transaksyon ang lampas na",
+    "overdue.badge": "Lampas na",
+    "overdue.description": "Deskripsyon",
+    "overdue.dateOfUtang": "Petsa ng Utang",
+    "overdue.expectedPaymentDate": "Inaasahang Petsa ng Bayad",
+    "overdue.daysOverdue": "Lampas na",
+    "overdue.daysCount": "{count} araw",
+    "overdue.emptyTitle": "Walang lampas na transaksyon",
+    "overdue.emptyDesc": "Wala pang suki na may transaksyong lampas sa takdang petsa.",
 
     // Common
     "common.save": "Save",
@@ -345,14 +357,59 @@ const translations = {
     "validation.passwordMatch": "Hindi nagkakapareho ang password",
     "validation.phone": "Invalid phone number",
 
+    // Landing page
+    "nav.home": "Tahanan",
+    "landing.nav.signIn": "Mag-login",
+    "landing.nav.signUp": "Gumawa ng Account",
+    "landing.nav.dashboard": "Buksan ang Dashboard",
+    "landing.eyebrow": "Para sa Tindahang Pilipino",
+    "landing.heroTitle": "Ang digital na listahan ng utang para sa tindahan mo.",
+    "landing.heroDesc": "Palitan ang papel at kuwaderno. Mas madaling magtala ng utang at bayad ng mga suki, makita ang kabuuang balanse, at magpadala ng magiliw na paalala.",
+    "landing.ctaPrimary": "Magsimula nang Libre",
+    "landing.ctaSecondary": "Mag-login",
+    "landing.pillFree": "Madaling gamitin",
+    "landing.pillCloud": "Ligtas sa cloud",
+    "landing.pillBilingual": "Filipino at English",
+    "landing.previewStore": "Tindahan ni Aling Nena",
+    "landing.previewBalance": "Kabuuang Utang",
+    "landing.previewPaid": "Bayad ngayong linggo",
+    "landing.previewOverdue": "Lampas na",
+    "landing.previewSuki": "Mga Suki",
+    "landing.previewOverdueTag": "Lampas na",
+    "landing.previewPaidTag": "Bayad na",
+    "landing.previewActiveTag": "May balanse",
+    "landing.featuresEyebrow": "Mga Tampok",
+    "landing.featuresTitle": "Lahat ng kailangan mo para sa maayos na listahan",
+    "landing.featuresDesc": "Dinisenyo para mabilis gamitin kahit abala sa pagbabantay ng tindahan.",
+    "landing.feat1Title": "Awtomatikong Balanse",
+    "landing.feat1Desc": "Kusang kinukwenta ang bawat utang at bayad ng suki—walang maling suma at laging updated.",
+    "landing.feat2Title": "Paalala sa Bayad",
+    "landing.feat2Desc": "Awtomatikong tinutukoy ang mga lampas na sa due date at may handang SMS na magiliw ipadala.",
+    "landing.feat3Title": "Malinaw na Ulat",
+    "landing.feat3Desc": "Tingnan ang 6-month na buod ng utang at bayad at kung sinong suki ang pinakamatagal nang may balanse.",
+    "landing.feat4Title": "Ligtas at Naka-backup",
+    "landing.feat4Desc": "Naka-save ang listahan mo sa cloud at ikaw lang ang may access—hindi na mawawala kahit mabasa ang notebook.",
+    "landing.stepsEyebrow": "Paano Gamitin",
+    "landing.stepsTitle": "Tatlong hakbang lang, handa ka na",
+    "landing.step1Title": "Gumawa ng account",
+    "landing.step1Desc": "Mag-sign up gamit ang email o Google at ilagay ang pangalan ng tindahan mo.",
+    "landing.step2Title": "Itala ang mga suki",
+    "landing.step2Desc": "Idagdag ang mga suki at mabilis na ilista ang bagong utang o natanggap na bayad.",
+    "landing.step3Title": "Bantayan ang balanse",
+    "landing.step3Desc": "Suriin ang mga lampas na sa petsa at magpadala ng magalang na paalala sa isang pindot.",
+    "landing.ctaBannerEyebrow": "Handa ka na ba?",
+    "landing.ctaBannerTitle": "Gawing mas magaan ang paglilista sa tindahan mo ngayon.",
+    "landing.ctaBannerDesc": "Gumawa ng libreng account o mag-login kung mayroon ka nang Kuwenta.",
+    "landing.footerNote": "Kuwenta • Gawa para sa tindahang Pilipino",
+
     // Version
-    "version": "Kuewenta v1.0 • Gawa para sa tindahang Pilipino",
+    "version": "Kuwenta v1.0 • Gawa para sa tindahang Pilipino",
   },
 
   english: {
     // Settings page
     "settings.title": "Settings",
-    "settings.subtitle": "Adjust your Kuewenta",
+    "settings.subtitle": "Adjust your Kuwenta",
     "settings.store": "Store",
     "settings.storeName": "Store name",
     "settings.account": "Account",
@@ -513,7 +570,7 @@ const translations = {
     "reports.startedToday": "Started today",
 
     // Auth
-    "auth.welcome": "Welcome to Kuewenta",
+    "auth.welcome": "Welcome to Kuwenta",
     "auth.login": "Login",
     "auth.signup": "Sign Up",
     "auth.email": "Email",
@@ -586,7 +643,7 @@ const translations = {
     "success.resent": "Sent again!",
 
     // Onboarding
-    "onboarding.welcome": "Welcome to Kuewenta!",
+    "onboarding.welcome": "Welcome to Kuwenta!",
     "onboarding.desc": "The simple way to track debts in your store.",
     "onboarding.next": "Next",
     "onboarding.skip": "Skip",
@@ -617,6 +674,18 @@ const translations = {
     "customerRow.status.overdue": "Overdue",
     "customerRow.status.paid": "Paid",
     "customerRow.status.active": "Has debt",
+
+    // Overdue Transactions page
+    "overdue.title": "Overdue",
+    "overdue.subtitle": "{count} overdue transaction(s)",
+    "overdue.badge": "Overdue",
+    "overdue.description": "Description",
+    "overdue.dateOfUtang": "Date of Debt",
+    "overdue.expectedPaymentDate": "Expected Payment Date",
+    "overdue.daysOverdue": "Days Overdue",
+    "overdue.daysCount": "{count} day(s)",
+    "overdue.emptyTitle": "No overdue transactions",
+    "overdue.emptyDesc": "No customers have transactions past their due date yet.",
 
     // Common
     "common.save": "Save",
@@ -699,8 +768,53 @@ const translations = {
     "validation.passwordMatch": "Passwords do not match",
     "validation.phone": "Invalid phone number",
 
+    // Landing page
+    "nav.home": "Home",
+    "landing.nav.signIn": "Sign in",
+    "landing.nav.signUp": "Sign up",
+    "landing.nav.dashboard": "Open Dashboard",
+    "landing.eyebrow": "Built for Sari-Sari Stores",
+    "landing.heroTitle": "The digital credit ledger made for your store.",
+    "landing.heroDesc": "Replace messy paper notebooks. Easily record customer debts and payments, see real-time balances at a glance, and send friendly payment reminders.",
+    "landing.ctaPrimary": "Get Started Free",
+    "landing.ctaSecondary": "Sign in",
+    "landing.pillFree": "Simple to use",
+    "landing.pillCloud": "Cloud backup",
+    "landing.pillBilingual": "Filipino & English",
+    "landing.previewStore": "Aling Nena's Store",
+    "landing.previewBalance": "Total Unpaid",
+    "landing.previewPaid": "Paid this week",
+    "landing.previewOverdue": "Overdue",
+    "landing.previewSuki": "Regular Customers",
+    "landing.previewOverdueTag": "Overdue",
+    "landing.previewPaidTag": "Paid",
+    "landing.previewActiveTag": "Active",
+    "landing.featuresEyebrow": "Features",
+    "landing.featuresTitle": "Everything you need for a worry-free ledger",
+    "landing.featuresDesc": "Designed to be fast and clear, even during your busiest hours at the store.",
+    "landing.feat1Title": "Real-Time Balances",
+    "landing.feat1Desc": "Every debt and payment is calculated automatically—no manual math errors, always up to date.",
+    "landing.feat2Title": "Friendly Reminders",
+    "landing.feat2Desc": "Automatically flags overdue accounts and prepares polite SMS reminders in a single tap.",
+    "landing.feat3Title": "Clear 6-Month Reports",
+    "landing.feat3Desc": "Track monthly debts versus payments and see which customers have owed the longest.",
+    "landing.feat4Title": "Safe Cloud Backup",
+    "landing.feat4Desc": "Your store's ledger is securely saved to your private account—never lose your records again.",
+    "landing.stepsEyebrow": "How It Works",
+    "landing.stepsTitle": "Up and running in three simple steps",
+    "landing.step1Title": "Create your account",
+    "landing.step1Desc": "Sign up with email or Google and set up your sari-sari store name in seconds.",
+    "landing.step2Title": "Log your customers",
+    "landing.step2Desc": "Add your regular customers and quickly record every credit purchase or payment.",
+    "landing.step3Title": "Stay on top of balances",
+    "landing.step3Desc": "Spot overdue balances early and send a gentle reminder with one tap.",
+    "landing.ctaBannerEyebrow": "Ready to start?",
+    "landing.ctaBannerTitle": "Make tracking store credit effortless today.",
+    "landing.ctaBannerDesc": "Create a free account in seconds or sign in to open your Kuwenta ledger.",
+    "landing.footerNote": "Kuwenta • Made for Filipino stores",
+
     // Version
-    "version": "Kuewenta v1.0 • Made for Filipino stores",
+    "version": "Kuwenta v1.0 • Made for Filipino stores",
   },
 };
 
