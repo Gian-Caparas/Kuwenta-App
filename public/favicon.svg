@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1d5a43"/><text x="32" y="44" font-family="Nunito,Arial,sans-serif" font-size="38" font-weight="800" text-anchor="middle" fill="#fffdf8">K</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Kuwenta">
+  <rect x="4" y="4" width="192" height="192" rx="46" fill="#1d5a43"/>
+  <rect x="46" y="34" width="28" height="110" rx="14" fill="#fffdf8"/>
+  <polygon points="46,138 74,138 60,168" fill="#dcece3"/>
+  <circle cx="60" cy="138" r="4" fill="#1d5a43"/>
+  <path d="M 86 98 L 138 42" stroke="#dcece3" stroke-width="24" stroke-linecap="round"/>
+  <path d="M 92 96 L 144 156" stroke="#2a7455" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 92 96 L 144 156" stroke="#8fc8a7" stroke-width="14" stroke-linecap="round"/>
+  <rect x="132" y="84" width="34" height="8" rx="4" fill="#dcece3" opacity="0.88"/>
+  <rect x="140" y="102" width="26" height="8" rx="4" fill="#dcece3" opacity="0.68"/>
+</svg>
