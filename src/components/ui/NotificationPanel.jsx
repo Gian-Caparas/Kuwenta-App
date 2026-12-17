@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "../../hooks/useTranslation";
 import Icon from "./Icon";
-import Button from "./Button";
 import { shortDate, timeOfDay, peso } from "../../lib/format";
 import { useNotifications } from "../../context/NotificationsContext";
 
@@ -115,10 +114,14 @@ export default function NotificationPanel({ isOpen, onClose }) {
           </div>
           <div className="header-actions">
             {hasUnread && (
-              <Button variant="ghost" size="sm" onClick={handleMarkAllRead}>
-                <Icon name="check" size={16} />
+              <button
+                type="button"
+                className="mark-all-read-btn"
+                onClick={handleMarkAllRead}
+              >
+                <Icon name="check" size={14} />
                 <span>{t("notifications.markAllRead", { default: "Mark all read" })}</span>
-              </Button>
+              </button>
             )}
             <button
               type="button"
@@ -126,7 +129,7 @@ export default function NotificationPanel({ isOpen, onClose }) {
               onClick={onClose}
               aria-label={t("common.close", { default: "Close" })}
             >
-              <Icon name="x" />
+              <Icon name="x" size={18} />
             </button>
           </div>
         </div>
@@ -205,15 +208,18 @@ function NotificationItem({
       role="listitem"
     >
       <div className="notification-main" onClick={onToggleExpand}>
-        <div className="notification-icon" style={{ backgroundColor: `${color}20`, color }}>
-          <Icon name={icon} size={20} />
+        <div className="notification-icon" style={{ color }}>
+          <Icon name={icon} size={18} />
         </div>
         <div className="notification-content">
           <div className="notification-header">
             <h4 className="notification-title">{notificationTitle(notification, t)}</h4>
-            <time className="notification-time" dateTime={notification.created_at}>
-              {formatDate(notification.created_at)}
-            </time>
+            <div className="notification-meta-right">
+              <time className="notification-time" dateTime={notification.created_at}>
+                {formatDate(notification.created_at)}
+              </time>
+              {isUnread && <span className="unread-indicator" aria-label={t("notifications.unread", { default: "Unread" })} />}
+            </div>
           </div>
           <p className="notification-message">{notificationMessage(notification, t)}</p>
           {notification.metadata && isExpanded && (
@@ -245,8 +251,7 @@ function NotificationItem({
             </div>
           )}
         </div>
-        {isUnread && <span className="unread-indicator" aria-label={t("notifications.unread", { default: "Unread" })} />}
-        <Icon name={isExpanded ? "chevronUp" : "chevronDown"} size={20} className="expand-icon" />
+        <Icon name={isExpanded ? "chevronUp" : "chevronDown"} size={18} className="expand-icon" />
       </div>
 
       <div className="notification-actions">
