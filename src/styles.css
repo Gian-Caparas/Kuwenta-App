@@ -1148,7 +1148,7 @@ code { background: var(--green-50); padding: 1px 6px; border-radius: 6px; font-s
 .auth-error { padding: 10px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red); font-size: 0.9rem; font-weight: 700; }
 .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.google-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: #4285f4; font-weight: 800; font-size: 0.85rem; }
+.google-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; }
 .auth-switch { text-align: center; color: var(--muted); font-size: 0.9rem; }
 .auth-switch button { color: var(--green-800); font-weight: 800; }
 
