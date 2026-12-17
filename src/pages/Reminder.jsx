@@ -11,6 +11,9 @@ import { useTranslation } from "../hooks/useTranslation";
 import { supabase } from "../lib/supabase";
 import { ReminderSkeleton, useDelayedLoading } from "../components/ui/Skeleton";
 
+// Flip to true once an SMS provider is configured and send-sms Edge Function is deployed.
+const SMS_ENABLED = false;
+
 export default function Reminder() {
   const customer = useCustomer();
   const navigate = useNavigate();
@@ -49,6 +52,7 @@ export default function Reminder() {
   };
 
   const sendSMSViaAPI = async () => {
+    if (!SMS_ENABLED) return;
     if (!customer.phone) {
       notify(t("reminder.noPhone"), "error");
       return;
@@ -112,9 +116,18 @@ export default function Reminder() {
           variant="primary"
           icon="send"
           onClick={sendSMSViaAPI}
-          disabled={sendingSMS || !customer.phone || !message.trim() || !supabase || (customer.balance ?? 0) <= 0}
+          disabled={!SMS_ENABLED || sendingSMS || !customer.phone || !message.trim() || !supabase || (customer.balance ?? 0) <= 0}
         >
-          {sendingSMS ? t("reminder.sendingSMS") : t("reminder.sendSMSAPI")}
+          {!SMS_ENABLED
+            ? (
+              <span className="button-stack-label">
+                <span>SMS</span>
+                <small>{language === "english" ? "Coming soon" : "Malapit na"}</small>
+              </span>
+            )
+            : sendingSMS
+              ? t("reminder.sendingSMS")
+              : t("reminder.sendSMSAPI")}
         </Button>
         </div>
         <Button variant="ghost" onClick={messenger}>{t("reminder.sendMessenger")}</Button>
