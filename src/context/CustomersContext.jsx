@@ -5,10 +5,12 @@ import { supabase } from "../lib/supabase";
 
 const CustomersContext = createContext(null);
 const PAGE_SIZE = 1000; // Supabase returns at most 1000 rows per request
+const MAX_PAGES = 50; // Safety bound (50,000 rows max)
 
 async function fetchAll(table) {
   const rows = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE_SIZE;
     const { data, error } = await supabase
       .from(table)
       .select("*")
@@ -50,7 +52,14 @@ export function CustomersProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (userId) reload();
+    if (userId) {
+      reload();
+    } else {
+      setRawCustomers([]);
+      setTransactions([]);
+      setError(null);
+      setLoading(false);
+    }
   }, [userId, reload]);
 
   const customers = useMemo(() => buildLedger(rawCustomers, transactions), [rawCustomers, transactions]);

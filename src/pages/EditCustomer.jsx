@@ -7,6 +7,7 @@ import { useCustomers } from "../context/CustomersContext";
 import { useToast } from "../context/ToastContext";
 import { useCustomer } from "../hooks/useCustomer";
 import { useTranslation } from "../hooks/useTranslation";
+import { isValidOptionalPhPhone } from "../lib/validation";
 import { CustomerFormSkeleton, useDelayedLoading } from "../components/ui/Skeleton";
 
 export default function EditCustomer() {
@@ -14,7 +15,7 @@ export default function EditCustomer() {
   const navigate = useNavigate();
   const { updateCustomer } = useCustomers();
   const { notify } = useToast();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Show skeleton while customer data is loading
   const showSkeleton = useDelayedLoading(!customer?.id, 300);
@@ -30,12 +31,30 @@ export default function EditCustomer() {
   }
 
   const save = async () => {
+    const trimmedName = name.trim().slice(0, 120);
+    const trimmedPhone = phone.trim().slice(0, 30);
+    const trimmedNotes = notes.trim().slice(0, 1000);
+
+    if (!trimmedName) {
+      notify(t("customerForm.nameRequired"), "error");
+      return;
+    }
+    if (!isValidOptionalPhPhone(trimmedPhone)) {
+      notify(
+        language === "english"
+          ? "Please enter a valid Philippine mobile number (e.g. 09171234567)."
+          : "Maglagay ng wastong numero sa Pilipinas (hal. 09171234567).",
+        "error"
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const updatedCustomer = await updateCustomer(customer.id, {
-        name: name.trim(),
-        phone: phone.trim(),
-        notes: notes.trim(),
+        name: trimmedName,
+        phone: trimmedPhone,
+        notes: trimmedNotes,
       });
       notify(`${t("common.save")}d: ${updatedCustomer.name}`);
       navigate(`/customers/${customer.id}`);
@@ -57,15 +76,15 @@ export default function EditCustomer() {
       <section className="content form-stack">
         <label className="field">
           <span>{t("customerForm.name")} <b>*</b></span>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus />
         </label>
         <label className="field">
           <span>{t("customerForm.phone")}</span>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={t("customerForm.phonePlaceholder")} />
+          <input value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={t("customerForm.phonePlaceholder")} />
         </label>
         <label className="field">
           <span>{t("customerForm.notes")} <small>({t("common.optional")})</small></span>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} />
+          <textarea value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} rows={4} />
         </label>
         <div className="privacy-note">
           <Icon name="cloud" />

@@ -9,6 +9,7 @@ import { useTranslation } from "../hooks/useTranslation";
 /** Shown when the user opens the reset link from their email (PASSWORD_RECOVERY event). */
 export default function ResetPassword({ done }) {
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,20 +24,28 @@ export default function ResetPassword({ done }) {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) {
         setSuccess(false);
-        setError(signOutError.message);
+        setError(t("auth.connectionError"));
         return;
       }
-      done();
+      done?.();
       navigate(ROUTES.LOGIN, { replace: true });
     }, 1400);
 
     return () => clearTimeout(timer);
-  }, [done, navigate, success]);
+  }, [done, navigate, success, t]);
 
   const save = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+    if (password.length < 8) {
+      setError(t("auth.passwordHint"));
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError(t("auth.passwordMismatch"));
+      return;
+    }
+    setLoading(true);
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (updateError) setError(t("auth.createAccountError"));
@@ -68,6 +77,8 @@ export default function ResetPassword({ done }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
+                  minLength={8}
+                  required
                 />
                 <button
                   type="button"
@@ -78,8 +89,20 @@ export default function ResetPassword({ done }) {
                 </button>
               </div>
             </label>
+            <label className="field">
+              <span>{t("auth.confirmPassword")}</span>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder={t("auth.confirmPasswordPlaceholder")}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </label>
             {error && <p className="auth-error" role="alert">{error}</p>}
-            <Button type="submit" disabled={loading || password.length < 8}>
+            <Button type="submit" disabled={loading || password.length < 8 || password !== confirmPassword}>
               {loading ? t("auth.loading") : t("auth.signupButton")}
             </Button>
           </form>

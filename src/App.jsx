@@ -45,7 +45,16 @@ export default function App() {
       <Route path={ROUTES.SIGNUP} element={<Auth initialView="signup" />} />
       <Route path={ROUTES.FORGOT_PASSWORD} element={<Auth initialView="forgot" />} />
       <Route path={ROUTES.AUTH_LEGACY} element={<LegacyAuthRedirect />} />
-      <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword done={finishRecovery} />} />
+      <Route
+        path={ROUTES.RESET_PASSWORD}
+        element={
+          session || recovery ? (
+            <ResetPassword done={finishRecovery} />
+          ) : (
+            <Navigate to={ROUTES.LOGIN} replace />
+          )
+        }
+      />
 
       {/* Logged-in only */}
       <Route element={<ProtectedRoute />}>

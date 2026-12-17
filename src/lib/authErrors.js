@@ -14,7 +14,7 @@ export function authErrorMessage(err, fallback, language = "filipino") {
     return getTranslation(language, "auth.rateLimited", "Too many attempts. Please wait a few minutes before trying again.");
   }
   if (/already registered/i.test(message)) return getTranslation(language, "auth.emailExists", "An account with this email already exists.");
-  if (/not confirmed/i.test(message)) return getTranslation(language, "auth.emailNotConfirmed", "Please confirm your email before logging in.");
+  if (/not confirmed/i.test(message)) return fallback;
   if (/password/i.test(message) && /(least|weak|short|characters)/i.test(message)) {
     return getTranslation(language, "auth.weakPassword", "Password is too weak. Use a longer or more complex password.");
   }
@@ -25,7 +25,7 @@ export function authErrorMessage(err, fallback, language = "filipino") {
     return getTranslation(language, "auth.connectionError", "No connection. Check your internet and try again.");
   }
   if (/api key|apikey|invalid.*key/i.test(message)) {
-    return getTranslation(language, "auth.invalidKey", "Invalid Supabase key. Check your .env file.");
+    return getTranslation(language, "auth.connectionError", "Authentication service is temporarily unavailable. Please try again later.");
   }
   return fallback;
 }

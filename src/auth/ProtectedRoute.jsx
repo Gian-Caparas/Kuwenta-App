@@ -11,7 +11,7 @@ export default function ProtectedRoute() {
     return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
   }
 
-  const onboarded = isOnboarded(session.user.id);
+  const onboarded = isOnboarded(session.user);
   if (!onboarded && location.pathname !== ROUTES.WELCOME) {
     return <Navigate to={ROUTES.WELCOME} replace />;
   }

@@ -16,7 +16,7 @@ export default function Reminder() {
   const navigate = useNavigate();
   const { storeName } = useProfile();
   const { notify } = useToast();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Show skeleton while customer data is loading
   const showSkeleton = useDelayedLoading(!customer?.id, 300);
@@ -59,7 +59,7 @@ export default function Reminder() {
       const { data, error } = await supabase.functions.invoke('send-sms', {
         body: {
           customerId: customer.id,
-          message: message.trim()
+          lang: language === "english" ? "en" : "fil",
         },
       });
 
@@ -112,7 +112,7 @@ export default function Reminder() {
           variant="primary"
           icon="send"
           onClick={sendSMSViaAPI}
-          disabled={sendingSMS || !customer.phone || !supabase}
+          disabled={sendingSMS || !customer.phone || !message.trim() || !supabase || (customer.balance ?? 0) <= 0}
         >
           {sendingSMS ? t("reminder.sendingSMS") : t("reminder.sendSMSAPI")}
         </Button>

@@ -78,7 +78,7 @@ export default function AmountEntry({ title, customer, mode, back, onSave }) {
           <>
             <label className="field compact">
               <span>{t("debt.description")}</span>
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("debt.itemsPlaceholder")} />
+              <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={t("debt.itemsPlaceholder")} />
 
               <span>{t("debt.payDate")}</span>
               <input

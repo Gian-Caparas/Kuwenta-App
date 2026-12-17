@@ -1,8 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../auth/AuthContext";
+import { buildLedger } from "../lib/ledger";
 
 const NotificationsContext = createContext(null);
+const manilaDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Manila",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toManilaDateString(date) {
+  return manilaDateFormatter.format(date);
+}
 
 const NOTIFICATION_TYPES = {
   TRANSACTION_CREATED: 'transaction_created',
@@ -72,7 +83,14 @@ export function NotificationsProvider({ children }) {
 
   // Subscribe to realtime notifications
   useEffect(() => {
-    if (!userId || !supabase) return;
+    if (!userId || !supabase) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setError(null);
+      setLoading(false);
+      expectedPaymentsRef.current.clear();
+      return;
+    }
 
     fetchNotifications();
 
@@ -92,10 +110,12 @@ export function NotificationsProvider({ children }) {
             ...payload.new,
             is_archived: payload.new.is_archived ?? Boolean(payload.new.metadata?.archived),
           };
-          setNotifications((prev) => [newNotification, ...prev]);
-          if (!newNotification.is_archived) {
-            setUnreadCount((prev) => prev + 1);
-          }
+          setNotifications((prev) => {
+            if (prev.some((n) => n.id === newNotification.id)) return prev;
+            const next = [newNotification, ...prev];
+            setUnreadCount(next.filter((n) => !n.is_read && !n.is_archived).length);
+            return next;
+          });
         }
       )
       .on(
@@ -129,62 +149,55 @@ export function NotificationsProvider({ children }) {
     };
   }, [userId, fetchNotifications]);
 
-  // Check for expected payments today (customers with due_date = today)
+  // Check for expected payments today (customers with due_date = today in Asia/Manila)
   useEffect(() => {
     if (!userId || !supabase) return;
 
     const checkExpectedPayments = async () => {
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
+      const todayStr = toManilaDateString(new Date());
 
-      // Get customers with due_date = today who have balance > 0
-      const { data: customers, error } = await supabase
-        .from('customers')
-        .select('id, name, balance')
-        .eq('user_id', userId);
+      const [{ data: rawCustomers, error: custError }, { data: allTransactions, error: txError }] =
+        await Promise.all([
+          supabase.from('customers').select('id, name').eq('user_id', userId),
+          supabase.from('transactions').select('id, customer_id, type, amount, due_date, created_at').eq('user_id', userId),
+        ]);
 
-      if (error) {
-        if (import.meta.env.DEV) console.error('[Notifications] Expected payments check error:', error);
+      if (custError) {
+        if (import.meta.env.DEV) console.error('[Notifications] Expected payments check error:', custError);
         return;
       }
-
-      // Get transactions with due_date = today
-      const { data: transactions, error: txError } = await supabase
-        .from('transactions')
-        .select('id, customer_id, amount, due_date')
-        .eq('user_id', userId)
-        .eq('type', 'debt');
 
       if (txError) {
         if (import.meta.env.DEV) console.error('[Notifications] Transactions check error:', txError);
         return;
       }
 
-      // Find debts due today
-      const debtsDueToday = (transactions || []).filter(t => {
-        if (!t.due_date) return false;
-        const dueDate = new Date(t.due_date).toISOString().split('T')[0];
-        return dueDate === todayStr;
+      const ledgerCustomers = buildLedger(rawCustomers || [], allTransactions || []);
+      const customerById = new Map(ledgerCustomers.map((c) => [c.id, c]));
+
+      const debtsDueToday = (allTransactions || []).filter((tx) => {
+        if (tx.type !== 'debt' || !tx.due_date) return false;
+        const parsed = new Date(tx.due_date);
+        if (Number.isNaN(parsed.getTime())) return false;
+        return toManilaDateString(parsed) === todayStr;
       });
 
       for (const debt of debtsDueToday) {
-        const customer = (customers || []).find(c => c.id === debt.customer_id);
+        const customer = customerById.get(debt.customer_id);
         if (!customer || customer.balance <= 0) continue;
 
-        const key = `${debt.customer_id}-${debt.id}-${todayStr}`;
+        const key = `${debt.customer_id}-${todayStr}`;
         if (expectedPaymentsRef.current.has(key)) continue;
 
         expectedPaymentsRef.current.add(key);
 
-        // Create expected payment notification
-        await supabase.from('notifications').insert({
-          user_id: userId,
-          type: NOTIFICATION_TYPES.EXPECTED_PAYMENT_TODAY,
-          title: 'Inaasahang bayad ngayon',
-          message: `${customer.name} — ${debt.amount.toLocaleString('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 0 })}`,
-          reference_id: debt.customer_id,
-          reference_type: 'customer',
-          metadata: {
+        await supabase.rpc('create_notification_if_not_exists', {
+          p_type: NOTIFICATION_TYPES.EXPECTED_PAYMENT_TODAY,
+          p_title: 'Inaasahang bayad ngayon',
+          p_message: `${customer.name} — ${Number(debt.amount).toLocaleString('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 0 })}`,
+          p_reference_id: debt.customer_id,
+          p_reference_type: 'customer',
+          p_metadata: {
             customer_name: customer.name,
             amount: debt.amount,
             due_date: debt.due_date,
@@ -201,50 +214,29 @@ export function NotificationsProvider({ children }) {
     return () => clearInterval(interval);
   }, [userId]);
 
-  // Create notification helper
+  // Create notification helper (deduplicated atomically via DB RPC)
   const createNotification = useCallback(async ({
     type,
     title,
     message,
-    referenceId,
-    referenceType,
+    referenceId = null,
+    referenceType = null,
     metadata = {},
   }) => {
     if (!userId || !supabase) return null;
 
     try {
-      // Check for recent duplicate (within 1 hour)
-      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      const { data: existing } = await supabase
-        .from('notifications')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('type', type)
-        .eq('reference_id', referenceId)
-        .eq('reference_type', referenceType)
-        .gt('created_at', oneHourAgo)
-        .limit(1);
-
-      if (existing && existing.length > 0) {
-        return existing[0].id; // Already exists
-      }
-
-      const { data, error } = await supabase
-        .from('notifications')
-        .insert({
-          user_id: userId,
-          type,
-          title,
-          message,
-          reference_id: referenceId,
-          reference_type: referenceType,
-          metadata,
-        })
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('create_notification_if_not_exists', {
+        p_type: type,
+        p_title: title,
+        p_message: message,
+        p_reference_id: referenceId,
+        p_reference_type: referenceType,
+        p_metadata: metadata,
+      });
 
       if (error) throw error;
-      return data?.id;
+      return data ?? null;
     } catch (err) {
       if (import.meta.env.DEV) console.error('[Notifications] Create error:', err);
       return null;
@@ -256,44 +248,36 @@ export function NotificationsProvider({ children }) {
     if (!userId || !supabase || !ids?.length) return;
 
     try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ is_read: true, read_at: new Date().toISOString() })
-        .in('id', ids)
-        .eq('user_id', userId);
+      const { error } = await supabase.rpc('mark_notifications_read', { p_ids: ids });
 
       if (error) throw error;
 
-      setNotifications((prev) =>
-        prev.map((n) => (ids.includes(n.id) ? { ...n, is_read: true, read_at: new Date().toISOString() } : n))
-      );
-      setUnreadCount((prev) => Math.max(0, prev - ids.filter((id) => {
-        const n = notifications.find((x) => x.id === id);
-        return n && !n.is_read;
-      }).length));
+      const nowIso = new Date().toISOString();
+      setNotifications((prev) => {
+        const next = prev.map((n) => (ids.includes(n.id) ? { ...n, is_read: true, read_at: nowIso } : n));
+        setUnreadCount(next.filter((n) => !n.is_read && !n.is_archived).length);
+        return next;
+      });
     } catch (err) {
       if (import.meta.env.DEV) console.error('[Notifications] Mark read error:', err);
     }
-  }, [userId, notifications]);
+  }, [userId]);
 
   // Mark all as read
   const markAllAsRead = useCallback(async () => {
     if (!userId || !supabase) return;
 
     try {
-      const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
-      if (!unreadIds.length) return;
+      const hasUnread = notifications.some((n) => !n.is_read);
+      if (!hasUnread) return;
 
-      const { error } = await supabase
-        .from('notifications')
-        .update({ is_read: true, read_at: new Date().toISOString() })
-        .in('id', unreadIds)
-        .eq('user_id', userId);
+      const { error } = await supabase.rpc('mark_notifications_read', { p_ids: null });
 
       if (error) throw error;
 
+      const nowIso = new Date().toISOString();
       setNotifications((prev) =>
-        prev.map((n) => ({ ...n, is_read: true, read_at: new Date().toISOString() }))
+        prev.map((n) => ({ ...n, is_read: true, read_at: nowIso }))
       );
       setUnreadCount(0);
     } catch (err) {

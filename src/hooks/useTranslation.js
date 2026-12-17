@@ -8,7 +8,10 @@ export function useTranslation() {
     let translation = getTranslation(language, key);
     // Simple interpolation: replace {key} with params[key]
     Object.keys(params).forEach((paramKey) => {
-      translation = translation.replace(new RegExp(`\\{${paramKey}\\}`, "g"), params[paramKey]);
+      translation = translation.replace(
+        new RegExp(`\\{${paramKey}\\}`, "g"),
+        () => String(params[paramKey] ?? "")
+      );
     });
     return translation;
   };

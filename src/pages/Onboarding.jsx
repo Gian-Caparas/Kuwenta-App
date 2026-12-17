@@ -20,8 +20,8 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const finish = () => {
-    if (session) markOnboarded(session.user.id);
+  const finish = async () => {
+    if (session?.user) await markOnboarded(session.user);
     navigate(ROUTES.DASHBOARD, { replace: true });
   };
 

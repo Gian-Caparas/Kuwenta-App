@@ -28,7 +28,10 @@ export default function RecordPayment() {
       // Create notifications
       await notifyTransactionCreated(transaction, customer);
       await notifyPaymentReceived(transaction, customer);
-      navigate(`/customers/${customer.id}/payment/success?amount=${amount}`, { replace: true });
+      navigate(`/customers/${customer.id}/payment/success`, {
+        replace: true,
+        state: { amount },
+      });
     } catch (err) {
       if (import.meta.env.DEV) console.error("[data]", err);
       notify(t("common.error") + ": " + t("payment.save"), "error");

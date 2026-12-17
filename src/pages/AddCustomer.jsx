@@ -6,26 +6,45 @@ import Icon from "../components/ui/Icon";
 import { useCustomers } from "../context/CustomersContext";
 import { useToast } from "../context/ToastContext";
 import { useTranslation } from "../hooks/useTranslation";
+import { isValidOptionalPhPhone } from "../lib/validation";
 
 export default function AddCustomer() {
   const navigate = useNavigate();
   const { addCustomer } = useCustomers();
   const { notify } = useToast();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    const trimmedName = name.trim().slice(0, 120);
+    const trimmedPhone = phone.trim().slice(0, 30);
+    const trimmedNotes = notes.trim().slice(0, 1000);
+
+    if (!trimmedName) {
+      notify(t("customerForm.nameRequired"), "error");
+      return;
+    }
+    if (!isValidOptionalPhPhone(trimmedPhone)) {
+      notify(
+        language === "english"
+          ? "Please enter a valid Philippine mobile number (e.g. 09171234567)."
+          : "Maglagay ng wastong numero sa Pilipinas (hal. 09171234567).",
+        "error"
+      );
+      return;
+    }
+
     setSaving(true);
     try {
-      const customer = await addCustomer({ name: name.trim(), phone: phone.trim(), notes: notes.trim() });
+      const customer = await addCustomer({ name: trimmedName, phone: trimmedPhone, notes: trimmedNotes });
       notify(`${t("common.save")}d: ${customer.name}`);
       navigate("/customers");
     } catch (err) {
       if (import.meta.env.DEV) console.error("[data]", err);
-      notify(t("common.error") + ": " + t("customerForm.nameRequired"), "error");
+      notify(t("common.error") + ": " + t("customerForm.save"), "error");
     } finally {
       setSaving(false);
     }
@@ -37,15 +56,15 @@ export default function AddCustomer() {
       <section className="content form-stack">
         <label className="field">
           <span>{t("customerForm.name")} <b>*</b></span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("customerForm.nameExample")} autoFocus />
+          <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder={t("customerForm.nameExample")} autoFocus />
         </label>
         <label className="field">
           <span>{t("customerForm.phone")}</span>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={t("customerForm.phonePlaceholder")} />
+          <input value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={t("customerForm.phonePlaceholder")} />
         </label>
         <label className="field">
           <span>{t("customerForm.notes")}</span>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("customerForm.notesPlaceholder")} rows={4} />
+          <textarea value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={t("customerForm.notesPlaceholder")} rows={4} />
         </label>
         <div className="privacy-note">
           <Icon name="cloud" />

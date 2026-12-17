@@ -23,8 +23,9 @@ export default function Settings() {
   const [loading, setLoading] = useState(false);
   
   const saveStoreName = async () => {
-    const next = name.trim();
+    const next = name.trim().slice(0, 80);
     if (!next || next === storeName) return;
+    if (next !== name) setName(next);
     const { error } = await supabase.auth.updateUser({ data: { store_name: next } });
     if (error) notify("Hindi na-save ang pangalan ng tindahan.", "error");
     else notify("Na-update ang pangalan ng tindahan.");
@@ -50,8 +51,17 @@ export default function Settings() {
       if (error) {
         notify(t("auth.createAccountError"), "error");
       } else {
-        await supabase.auth.signOut({ scope: "others" });
-        notify(t("success.passwordChanged"));
+        const { error: revokeError } = await supabase.auth.signOut({ scope: "others" });
+        if (revokeError) {
+          notify(
+            language === "english"
+              ? "Password changed, but other sessions could not be signed out automatically."
+              : "Napalitan ang password, pero hindi na-sign out ang ibang device.",
+            "error"
+          );
+        } else {
+          notify(t("success.passwordChanged"));
+        }
         setCurrentPassword("");
         setPassword("");
       }
@@ -68,7 +78,7 @@ export default function Settings() {
           <span className="eyebrow">{t("settings.store")}</span>
           <label className="field compact">
             <span>{t("settings.storeName")}</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveStoreName} />
+            <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={saveStoreName} />
           </label>
           <div className="setting-row">
             <span><strong>{t("settings.account")}</strong><small>{email}</small></span>
@@ -172,7 +182,22 @@ export default function Settings() {
           </div>
         </div>
 
-        <Button variant="danger" onClick={() => supabase.auth.signOut()}>{t("settings.logout")}</Button>
+        <Button
+          variant="danger"
+          onClick={async () => {
+            const { error } = await supabase.auth.signOut();
+            if (error) {
+              notify(
+                language === "english"
+                  ? "Could not sign out right now. Please try again."
+                  : "Hindi maka-sign out ngayon. Subukan muli.",
+                "error"
+              );
+            }
+          }}
+        >
+          {t("settings.logout")}
+        </Button>
 
         <small className="version">{t("version")}</small>
       </section>

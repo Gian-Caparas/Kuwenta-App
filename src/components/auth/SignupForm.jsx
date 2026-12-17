@@ -38,7 +38,7 @@ export default function SignupForm({ onSwitch, onSuccess }) {
         email: email.trim(),
         password,
         options: {
-          data: { full_name: fullName.trim(), store_name: storeName.trim() },
+          data: { full_name: fullName.trim().slice(0, 80), store_name: storeName.trim().slice(0, 80) },
           emailRedirectTo: getAuthRedirectUrl(ROUTES.DASHBOARD),
         },
       });
@@ -63,13 +63,13 @@ export default function SignupForm({ onSwitch, onSuccess }) {
 
       <label className={`field ${submitted && !storeName.trim() ? "field-error" : ""}`}>
         <span>{t("auth.storeName")}</span>
-        <input value={storeName} onChange={(e) => setStoreName(e.target.value)} placeholder={t("auth.storeNamePlaceholder")} />
+        <input value={storeName} maxLength={80} onChange={(e) => setStoreName(e.target.value)} placeholder={t("auth.storeNamePlaceholder")} />
         {submitted && !storeName.trim() && <small>{t("auth.storeNameRequired")}</small>}
       </label>
 
       <label className={`field ${submitted && !fullName.trim() ? "field-error" : ""}`}>
         <span>{t("auth.fullName")}</span>
-        <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("auth.fullNamePlaceholder")} autoComplete="name" />
+        <input value={fullName} maxLength={80} onChange={(e) => setFullName(e.target.value)} placeholder={t("auth.fullNamePlaceholder")} autoComplete="name" />
       </label>
 
       <label className={`field ${submitted && !validEmail ? "field-error" : ""}`}>

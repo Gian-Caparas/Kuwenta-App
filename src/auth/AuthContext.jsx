@@ -16,20 +16,26 @@ export function AuthProvider({ children }) {
   const [authLinkError, setAuthLinkError] = useState(null);
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.slice(1));
-    const linkError = hashParams.get("error_code") || hashParams.get("error");
+    const linkError =
+      searchParams.get("error_code") ||
+      searchParams.get("error") ||
+      hashParams.get("error_code") ||
+      hashParams.get("error");
     if (linkError) {
       setAuthLinkError(linkError);
+      const cleanParams = new URLSearchParams(window.location.search);
+      cleanParams.delete("error");
+      cleanParams.delete("error_code");
+      cleanParams.delete("error_description");
+      const cleanSearch = cleanParams.toString();
       window.history.replaceState(
         window.history.state,
         document.title,
-        `${window.location.pathname}${window.location.search}`
+        `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ""}`
       );
     }
-
-    const recoveryLink =
-      hashParams.get("type") === "recovery" && hashParams.has("access_token");
-    if (recoveryLink) setRecovery(true);
 
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);

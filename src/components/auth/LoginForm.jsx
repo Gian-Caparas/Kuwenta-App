@@ -19,7 +19,7 @@ export default function LoginForm({ onSwitch }) {
   const { language } = useLanguage();
 
   const validEmail = isValidEmail(email);
-  const passwordTooShort = password.length < 6;
+  const passwordTooShort = password.length < 8;
 
   const submit = async (e) => {
     e.preventDefault();

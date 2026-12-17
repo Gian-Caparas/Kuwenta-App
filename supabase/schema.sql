@@ -46,7 +46,7 @@ create table if not exists public.notifications (
   title           text not null,
   message         text not null,
   reference_id    uuid,                          -- the transaction or customer this is about
-  reference_type  text check (reference_type in ('transaction', 'customer')),
+  reference_type  text check (reference_type in ('transaction', 'customer', 'system')),
   metadata        jsonb default '{}'::jsonb,     -- extra data (amount, customer_name, ...)
   is_read         boolean not null default false,
   is_archived     boolean not null default false,
@@ -89,12 +89,18 @@ alter table public.transactions
   add constraint transactions_note_len_check check (note is null or char_length(note) <= 500);
 
 alter table public.notifications
+  drop constraint if exists notifications_reference_type_check;
+alter table public.notifications
+  add constraint notifications_reference_type_check
+  check (reference_type is null or reference_type in ('transaction', 'customer', 'system'));
+
+alter table public.notifications
   drop constraint if exists notifications_title_len_check,
   drop constraint if exists notifications_message_len_check,
   drop constraint if exists notifications_metadata_size_check;
 alter table public.notifications
-  add constraint notifications_title_len_check    check (char_length(title) <= 200),
-  add constraint notifications_message_len_check  check (char_length(message) <= 1000),
+  add constraint notifications_title_len_check    check (char_length(btrim(title)) > 0 and char_length(title) <= 200),
+  add constraint notifications_message_len_check  check (char_length(btrim(message)) > 0 and char_length(message) <= 1000),
   add constraint notifications_metadata_size_check check (pg_column_size(metadata) <= 4096);
 
 -- Audit log and rate-limit ledger for outbound SMS reminders.
@@ -125,6 +131,9 @@ create index if not exists notifications_user_unread_idx
 
 create index if not exists sms_logs_user_created_idx
   on public.sms_logs (user_id, created_at desc);
+
+create index if not exists sms_logs_created_idx
+  on public.sms_logs (created_at desc);
 
 
 -- 3. ROW LEVEL SECURITY: every owner sees only their own data ------------------
@@ -216,7 +225,7 @@ create policy "notifications: owner can delete"
   on public.notifications for delete to authenticated
   using ((select auth.uid()) = user_id);
 
--- sms_logs (append-only for owners so rate-limit history cannot be erased)
+-- sms_logs (read-only for owners; inserts are performed atomically via reserve_sms_quota RPC)
 drop policy if exists "sms_logs: owner can read"   on public.sms_logs;
 drop policy if exists "sms_logs: owner can insert" on public.sms_logs;
 
@@ -224,23 +233,80 @@ create policy "sms_logs: owner can read"
   on public.sms_logs for select to authenticated
   using ((select auth.uid()) = user_id);
 
-create policy "sms_logs: owner can insert"
-  on public.sms_logs for insert to authenticated
-  with check (
-    (select auth.uid()) = user_id
-    and exists (
-      select 1 from public.customers c
-      where c.id = customer_id and c.user_id = (select auth.uid())
-    )
-  );
 
-
--- 4. NOTIFICATION FUNCTIONS ------------------------------------------------------
--- These run with the caller's permissions and derive the user from auth.uid().
+-- 4. NOTIFICATION & SMS QUOTA FUNCTIONS -----------------------------------------
+-- Notification helpers run with SECURITY INVOKER; reserve_sms_quota uses
+-- SECURITY DEFINER with transaction-scoped advisory locks for atomic rate limiting.
 
 drop function if exists public.create_notification_if_not_exists(uuid, text, text, text, uuid, text, jsonb);
 drop function if exists public.mark_notifications_read(uuid, uuid[]);
 drop function if exists public.get_unread_count(uuid);
+
+-- Atomically verifies customer ownership, enforces global + per-user SMS rate limits,
+-- and reserves a row in public.sms_logs before the Edge Function calls the SMS provider.
+create or replace function public.reserve_sms_quota(
+  p_customer_id        uuid,
+  p_hourly_limit       integer default 10,
+  p_daily_limit        integer default 30,
+  p_global_daily_limit integer default 200
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id      uuid := auth.uid();
+  v_global_count integer;
+  v_daily_count  integer;
+  v_hourly_count integer;
+begin
+  if v_user_id is null then
+    return jsonb_build_object('allowed', false, 'reason', 'unauthorized');
+  end if;
+
+  -- Serialize global then per-user quota checks in a consistent lock order
+  perform pg_advisory_xact_lock(hashtext('sms_quota:global'));
+  perform pg_advisory_xact_lock(hashtext('sms_quota:' || v_user_id::text));
+
+  if not exists (
+    select 1 from public.customers c
+    where c.id = p_customer_id and c.user_id = v_user_id
+  ) then
+    return jsonb_build_object('allowed', false, 'reason', 'not_found');
+  end if;
+
+  select count(*) into v_global_count
+  from public.sms_logs
+  where created_at >= now() - interval '24 hours';
+
+  if v_global_count >= greatest(1, p_global_daily_limit) then
+    return jsonb_build_object('allowed', false, 'reason', 'global_limit');
+  end if;
+
+  select
+    count(*),
+    count(*) filter (where created_at >= now() - interval '1 hour')
+  into v_daily_count, v_hourly_count
+  from public.sms_logs
+  where user_id = v_user_id
+    and created_at >= now() - interval '24 hours';
+
+  if v_daily_count >= greatest(1, p_daily_limit) then
+    return jsonb_build_object('allowed', false, 'reason', 'daily_limit');
+  end if;
+
+  if v_hourly_count >= greatest(1, p_hourly_limit) then
+    return jsonb_build_object('allowed', false, 'reason', 'hourly_limit');
+  end if;
+
+  insert into public.sms_logs (user_id, customer_id)
+  values (v_user_id, p_customer_id);
+
+  return jsonb_build_object('allowed', true);
+end $$;
+
+revoke all on function public.reserve_sms_quota(uuid, integer, integer, integer) from public, anon;
+grant execute on function public.reserve_sms_quota(uuid, integer, integer, integer) to authenticated;
 
 -- Creates a notification unless an equivalent one already exists.
 --   * Pay-day and overdue notices: at most one per customer per day (Manila time).
@@ -255,6 +321,7 @@ create or replace function public.create_notification_if_not_exists(
   p_metadata       jsonb default '{}'::jsonb
 ) returns uuid
 language plpgsql
+security invoker
 set search_path = public
 as $$
 declare
@@ -263,6 +330,27 @@ declare
 begin
   if v_user_id is null then
     raise exception 'Not authenticated';
+  end if;
+
+  if p_title is null or char_length(btrim(p_title)) = 0
+     or p_message is null or char_length(btrim(p_message)) = 0 then
+    raise exception 'Notification title and message are required';
+  end if;
+
+  if p_reference_id is not null and p_reference_type = 'customer' then
+    if not exists (
+      select 1 from public.customers c
+      where c.id = p_reference_id and c.user_id = v_user_id
+    ) then
+      raise exception 'Invalid customer reference';
+    end if;
+  elsif p_reference_id is not null and p_reference_type = 'transaction' then
+    if not exists (
+      select 1 from public.transactions t
+      where t.id = p_reference_id and t.user_id = v_user_id
+    ) then
+      raise exception 'Invalid transaction reference';
+    end if;
   end if;
 
   select id into v_id
@@ -291,11 +379,15 @@ begin
   return v_id;
 end $$;
 
+revoke all on function public.create_notification_if_not_exists(text, text, text, uuid, text, jsonb) from public, anon;
+grant execute on function public.create_notification_if_not_exists(text, text, text, uuid, text, jsonb) to authenticated;
+
 -- Marks the given notifications as read (or all unread ones when no ids are passed).
 create or replace function public.mark_notifications_read(
   p_ids uuid[] default null
 ) returns void
 language plpgsql
+security invoker
 set search_path = public
 as $$
 declare
@@ -316,11 +408,15 @@ begin
   end if;
 end $$;
 
+revoke all on function public.mark_notifications_read(uuid[]) from public, anon;
+grant execute on function public.mark_notifications_read(uuid[]) to authenticated;
+
 -- Number of unread notifications (for the bell badge).
 create or replace function public.get_unread_count()
 returns integer
 language plpgsql
 stable
+security invoker
 set search_path = public
 as $$
 declare
@@ -336,6 +432,9 @@ begin
   where user_id = v_user_id and is_read = false;
   return v_count;
 end $$;
+
+revoke all on function public.get_unread_count() from public, anon;
+grant execute on function public.get_unread_count() to authenticated;
 
 
 -- OPTIONAL: live updates for the bell badge (Supabase Realtime).
